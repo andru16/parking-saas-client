@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/localeFormat';
 import type { DashboardKpis } from '@/api/reports';
 
 const METHOD_LABELS: Record<string, string> = {
@@ -34,14 +35,14 @@ export function KpiGrid({ kpis, isLoading }: KpiGridProps) {
     { label: 'Ingresados hoy', value: kpis.entriesToday ?? 0 },
     { label: 'Salidos hoy', value: kpis.exitsToday ?? kpis.closedTicketsToday },
     { label: 'Dentro ahora', value: kpis.vehiclesInside },
-    { label: 'Ingresos del día', value: `$${(kpis.revenueToday ?? 0).toLocaleString('es-CO')}` },
-    { label: 'Ingresos del mes', value: `$${(kpis.revenueMonth ?? 0).toLocaleString('es-CO')}` },
+    { label: 'Ingresos del día', value: formatCurrency(kpis.revenueToday ?? 0) },
+    { label: 'Ingresos del mes', value: formatCurrency(kpis.revenueMonth ?? 0) },
     { label: 'Membresías activas', value: kpis.membershipsActive ?? kpis.vehiclesWithMembership },
     { label: 'Por vencer', value: kpis.membershipsExpiring ?? 0 },
     { label: 'Vencidas', value: kpis.membershipsExpired ?? 0 },
     {
       label: 'Recaudo membresías (30d)',
-      value: `$${(kpis.membershipRevenue ?? 0).toLocaleString('es-CO')}`,
+      value: formatCurrency(kpis.membershipRevenue ?? 0),
     },
     { label: 'Caja abierta', value: kpis.cashOpen ?? kpis.cashRegistersOpen },
   ];

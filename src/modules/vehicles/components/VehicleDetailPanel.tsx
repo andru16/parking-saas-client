@@ -1,15 +1,11 @@
+import { formatCurrency, formatDateTime } from '@/utils/localeFormat';
 import { useEffect, useState } from 'react';
 import { hasPermission, PERMISSIONS } from '@/modules/auth/permissions';
 import { useAuth } from '@/modules/auth/AuthProvider';
 import { useUpdateVehicle, useVehicleDetail } from '@/modules/vehicles/hooks/useVehicles';
 
 function formatMoney(amount: number) {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return formatCurrency(amount);
 }
 
 function formatMinutes(minutes: number | null) {
@@ -77,14 +73,14 @@ export function VehicleDetailPanel({ vehicleId, onClose }: { vehicleId: string; 
           label="Último ingreso"
           value={
             stats.lastEntryAt
-              ? new Date(stats.lastEntryAt).toLocaleString('es-CO')
+              ? formatDateTime(stats.lastEntryAt)
               : '—'
           }
         />
         <Stat
           label="Última salida"
           value={
-            stats.lastExitAt ? new Date(stats.lastExitAt).toLocaleString('es-CO') : '—'
+            stats.lastExitAt ? formatDateTime(stats.lastExitAt) : '—'
           }
         />
         <Stat
@@ -152,10 +148,10 @@ export function VehicleDetailPanel({ vehicleId, onClose }: { vehicleId: string; 
                 {history.map((h) => (
                   <tr key={h._id}>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      {new Date(h.entryAt).toLocaleString('es-CO')}
+                      {formatDateTime(h.entryAt)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      {h.exitAt ? new Date(h.exitAt).toLocaleString('es-CO') : '—'}
+                      {h.exitAt ? formatDateTime(h.exitAt) : '—'}
                     </td>
                     <td className="px-3 py-2">{formatMinutes(h.durationMinutes ?? null)}</td>
                     <td className="px-3 py-2">

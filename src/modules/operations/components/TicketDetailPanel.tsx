@@ -1,3 +1,4 @@
+import { formatCurrency, formatDateTime } from '@/utils/localeFormat';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { TicketItem } from '@/api/tickets';
 import { CollectTicketModal } from '@/modules/cash/components/CollectTicketModal';
@@ -162,10 +163,7 @@ export function TicketDetailPanel({
             />
             <Row
               label="Ingreso"
-              value={new Date(ticket.entryAt).toLocaleString('es-CO', {
-                dateStyle: 'short',
-                timeStyle: 'short',
-              })}
+              value={formatDateTime(ticket.entryAt)}
             />
             {ticket.entryUser && (
               <Row
@@ -191,7 +189,7 @@ export function TicketDetailPanel({
                 <p className="mt-1 text-xl font-bold text-emerald-700">Cubierto por membresía</p>
               ) : (
                 <p className="mt-1 text-3xl font-bold text-primary-900">
-                  ${(preview?.total ?? 0).toLocaleString('es-CO')}
+                  {formatCurrency(preview?.total ?? 0)}
                 </p>
               )}
             </div>
@@ -270,13 +268,10 @@ export function TicketDetailPanel({
                 {history.map((h) => (
                   <li key={h.id} className="flex justify-between gap-2 rounded bg-white px-2 py-1.5">
                     <span>
-                      {new Date(h.entryAt).toLocaleString('es-CO', {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                      })}
+                      {formatDateTime(h.entryAt)}
                     </span>
                     <span className="font-medium">{h.status}</span>
-                    <span>${(h.total ?? 0).toLocaleString('es-CO')}</span>
+                    <span>{formatCurrency(h.total ?? 0)}</span>
                   </li>
                 ))}
                 {!loadingHistory && history.length === 0 && (

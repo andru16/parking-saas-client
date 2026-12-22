@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import { VehicleDetailPanel } from '@/modules/vehicles/components/VehicleDetailPanel';
 import { useVehiclesList } from '@/modules/vehicles/hooks/useVehicles';
@@ -118,7 +119,7 @@ export function VehiclesPage() {
                 <td className="px-4 py-3">{v.memberId?.name ?? '—'}</td>
                 <td className="px-4 py-3">—</td>
                 <td className="px-4 py-3 whitespace-nowrap text-slate-500">
-                  {v.updatedAt ? new Date(v.updatedAt).toLocaleString('es-CO') : '—'}
+                  {v.updatedAt ? formatDateTime(v.updatedAt) : '—'}
                 </td>
               </tr>
             ))}

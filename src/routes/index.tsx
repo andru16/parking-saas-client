@@ -34,6 +34,7 @@ function lazyPage<T extends ComponentType<object>>(
 const SignupPage = lazyPage(() => import('@/pages/SignupPage'), 'SignupPage');
 const VerifyEmailPage = lazyPage(() => import('@/pages/VerifyEmailPage'), 'VerifyEmailPage');
 const ForgotPasswordPage = lazyPage(() => import('@/pages/ForgotPasswordPage'), 'ForgotPasswordPage');
+const ResetPasswordPage = lazyPage(() => import('@/pages/ResetPasswordPage'), 'ResetPasswordPage');
 const SetupPage = lazyPage(() => import('@/pages/SetupPage'), 'SetupPage');
 const DashboardPage = lazyPage(() => import('@/pages/DashboardPage'), 'DashboardPage');
 const OperationsPage = lazyPage(() => import('@/pages/OperationsPage'), 'OperationsPage');
@@ -383,6 +384,16 @@ export const router = createBrowserRouter([
       <GuestRoute>
         <SuspensePage>
           <ForgotPasswordPage />
+        </SuspensePage>
+      </GuestRoute>
+    ),
+  },
+  {
+    path: '/restablecer-contrasena',
+    element: (
+      <GuestRoute>
+        <SuspensePage>
+          <ResetPasswordPage />
         </SuspensePage>
       </GuestRoute>
     ),

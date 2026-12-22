@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/localeFormat';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -177,7 +178,7 @@ function SummaryItem({
   highlight?: boolean;
 }) {
   const formatted = label.includes('efectivo') || label.includes('recaudado')
-    ? `$${value.toLocaleString('es-CO')}`
+    ? formatCurrency(value)
     : String(value);
 
   return (

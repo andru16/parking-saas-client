@@ -25,6 +25,10 @@ export interface AuthUser {
     status: string;
     city: string;
     country: string;
+    currency?: string;
+    timezone?: string;
+    dateFormat?: string;
+    timeFormat?: '12h' | '24h';
     isSetupComplete: boolean;
     setupProgress?: {
       currentStep: string;
@@ -98,5 +102,39 @@ export async function refreshRequest(): Promise<ApiResponse<LoginResult>> {
 
 export async function meRequest(): Promise<ApiResponse<{ user: AuthUser }>> {
   const { data } = await api.get<ApiResponse<{ user: AuthUser }>>('/auth/me');
+  return data;
+}
+
+export async function forgotPasswordRequest(email: string): Promise<ApiResponse<{ sent: boolean }>> {
+  const { data } = await api.post<ApiResponse<{ sent: boolean }>>(
+    '/auth/forgot-password',
+    { email },
+    { _skipAuthRefresh: true } as any,
+  );
+  return data;
+}
+
+export async function resetPasswordRequest(payload: {
+  token: string;
+  password: string;
+  confirmPassword: string;
+}): Promise<ApiResponse<{ reset: boolean }>> {
+  const { data } = await api.post<ApiResponse<{ reset: boolean }>>(
+    '/auth/reset-password',
+    payload,
+    { _skipAuthRefresh: true } as any,
+  );
+  return data;
+}
+
+export async function changePasswordRequest(payload: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}): Promise<ApiResponse<{ changed: boolean }>> {
+  const { data } = await api.post<ApiResponse<{ changed: boolean }>>(
+    '/auth/change-password',
+    payload,
+  );
   return data;
 }

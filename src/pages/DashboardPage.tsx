@@ -1,3 +1,4 @@
+import { formatTime } from '@/utils/localeFormat';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/modules/auth/AuthProvider';
 import { DashboardChartsPanel } from '@/modules/dashboard/components/DashboardChartsPanel';
@@ -54,7 +55,7 @@ export function DashboardPage() {
 
       {kpis?.asOf && (
         <p className="text-right text-xs text-slate-400">
-          Actualizado: {new Date(kpis.asOf).toLocaleTimeString('es-CO')} ({kpis.timezone})
+          Actualizado: {formatTime(kpis.asOf)} ({kpis.timezone})
         </p>
       )}
     </div>

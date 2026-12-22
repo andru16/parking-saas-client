@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { BackupConfig } from '@/api/backups';
@@ -93,7 +94,7 @@ export function SettingsBackupsPage() {
             <p className="text-xs text-slate-500">
               Último backup:{' '}
               {status?.latest?.finishedAt
-                ? new Date(status.latest.finishedAt).toLocaleString('es-CO')
+                ? formatDateTime(status.latest.finishedAt)
                 : 'Sin backups aún'}
               {status?.latest ? ` · ${formatBytes(status.latest.sizeBytes)}` : ''}
             </p>

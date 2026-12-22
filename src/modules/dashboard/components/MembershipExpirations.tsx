@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/localeFormat';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -75,7 +76,7 @@ export function MembershipExpirations() {
                 <p className="text-xs text-slate-500">{item.status}</p>
               </div>
               <p className="text-xs font-medium text-amber-700">
-                {item.endDate?.toLocaleDateString('es-CO')}
+                {item.endDate ? formatDate(item.endDate) : ''}
               </p>
             </li>
           ))}

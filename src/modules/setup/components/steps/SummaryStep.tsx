@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/localeFormat';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { useAuth } from '@/modules/auth/AuthProvider';
@@ -52,16 +53,8 @@ function billingLabel(mode: string) {
   return BILLING_MODES.find((m) => m.value === mode)?.label ?? mode;
 }
 
-function formatMoney(value: number, currency = 'COP') {
-  try {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return `$${value.toLocaleString('es-CO')}`;
-  }
+function formatMoney(value: number, currency?: string) {
+  return formatCurrency(value, currency);
 }
 
 function GeneralInfoSummary({ data }: { data?: GeneralInfoData }) {

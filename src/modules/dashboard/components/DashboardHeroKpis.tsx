@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/localeFormat';
 import type { DashboardKpis } from '@/api/reports';
 
 interface Props {
@@ -31,8 +32,8 @@ export function DashboardHeroKpis({ kpis, isLoading }: Props) {
     },
     {
       label: 'Recaudo del día',
-      value: `$${kpis.revenueToday.toLocaleString('es-CO')}`,
-      hint: `Mes: $${kpis.revenueMonth.toLocaleString('es-CO')}`,
+      value: formatCurrency(kpis.revenueToday),
+      hint: `Mes: ${formatCurrency(kpis.revenueMonth)}`,
     },
     {
       label: 'Caja abierta',

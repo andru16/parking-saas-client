@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -249,7 +250,7 @@ export function AuditViewer({
                       }`}
                     >
                       <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">
-                        {new Date(row.createdAt).toLocaleString('es-CO')}
+                        {formatDateTime(row.createdAt)}
                       </td>
                       <td className="px-3 py-2.5 font-medium text-slate-800">{row.module}</td>
                       <td className="px-3 py-2.5 text-slate-700">{row.action}</td>
@@ -336,7 +337,7 @@ export function AuditViewer({
               <DetailRow label="User-Agent" value={detailData.userAgent ?? '—'} />
               <DetailRow
                 label="Fecha"
-                value={new Date(detailData.createdAt).toLocaleString('es-CO')}
+                value={formatDateTime(detailData.createdAt)}
               />
               {detailData.previousValues != null && (
                 <div>

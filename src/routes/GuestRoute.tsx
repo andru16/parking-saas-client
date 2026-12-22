@@ -10,6 +10,7 @@ const GUEST_PUBLIC_PATHS = new Set([
   '/login',
   '/registro',
   '/recuperar-contrasena',
+  '/restablecer-contrasena',
   '/sesion-expirada',
 ]);
 

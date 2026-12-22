@@ -1,3 +1,4 @@
+import { formatCurrency, formatDate } from '@/utils/localeFormat';
 import { useState } from 'react';
 import type { ParkingMembership } from '@/api/parkingMemberships';
 import { hasPermission, PERMISSIONS } from '@/modules/auth/permissions';
@@ -118,8 +119,8 @@ export function MembershipsPage() {
                   <td className="px-4 py-3">{m.memberId?.name ?? '—'}</td>
                   <td className="px-4 py-3">{m.vehicleId?.plate ?? '—'}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    {new Date(m.startDate).toLocaleDateString('es-CO')} –{' '}
-                    {new Date(m.endDate).toLocaleDateString('es-CO')}
+                    {formatDate(m.startDate)} –{' '}
+                    {formatDate(m.endDate)}
                   </td>
                   <td className="px-4 py-3">
                     <span
@@ -130,11 +131,7 @@ export function MembershipsPage() {
                   </td>
                   <td className="px-4 py-3">
                     {m.amount != null
-                      ? new Intl.NumberFormat('es-CO', {
-                          style: 'currency',
-                          currency: 'COP',
-                          minimumFractionDigits: 0,
-                        }).format(m.amount)
+                      ? formatCurrency(m.amount)
                       : '—'}
                   </td>
                 </tr>

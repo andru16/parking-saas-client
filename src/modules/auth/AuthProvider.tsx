@@ -12,6 +12,7 @@ import { registerSessionExpiredHandler } from '@/modules/auth/authEvents';
 import { refreshAccessToken } from '@/modules/auth/authSession';
 import { startSessionKeepAlive } from '@/modules/auth/sessionKeepAlive';
 import { tokenStorage } from './tokenStorage';
+import { setActiveOrgLocale } from '@/utils/localeFormat';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -96,6 +97,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, []);
+
+  // Sincroniza moneda, locale y zona horaria de la organización activa.
+  useEffect(() => {
+    setActiveOrgLocale(user?.organization ?? null);
+  }, [user]);
 
   // Keep-alive: renovar token con actividad; expirar solo por inactividad prolongada.
   useEffect(() => {
