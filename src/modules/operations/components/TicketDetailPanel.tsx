@@ -13,7 +13,13 @@ import { useAuth } from '@/modules/auth/AuthProvider';
 import { hasPermission, PERMISSIONS } from '@/modules/auth/permissions';
 import { posRealtime } from '@/modules/operations/posRealtime';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePrintConfig, usePrintTicket, useReprintTicket, printingKeys, shouldAutoPrintExit } from '@/modules/printing/hooks/usePrinting';
+import {
+  usePrintConfig,
+  usePrintTicket,
+  useReprintTicket,
+  printingKeys,
+  shouldAutoPrintExit,
+} from '@/modules/printing/hooks/usePrinting';
 import type { OrgPrintConfigResponse } from '@/api/printing';
 
 interface TicketDetailPanelProps {
@@ -44,10 +50,11 @@ export function TicketDetailPanel({
   const { data: printConfig } = usePrintConfig();
   const qc = useQueryClient();
 
-  const { data: preview, isLoading: loadingPreview } = useExitPreview(
-    ticket?.id ?? null,
-    Boolean(ticket && ticket.status === 'open'),
-  );
+  const {
+    data: preview,
+    isLoading: loadingPreview,
+    isError: previewError,
+  } = useExitPreview(ticket?.id ?? null, Boolean(ticket && ticket.status === 'open'));
 
   const { data: history = [], isLoading: loadingHistory } = useTicketHistory(
     ticket?.id ?? null,
@@ -161,10 +168,7 @@ export function TicketDetailPanel({
                     : 'Cerrado'
               }
             />
-            <Row
-              label="Ingreso"
-              value={formatDateTime(ticket.entryAt)}
-            />
+            <Row label="Ingreso" value={formatDateTime(ticket.entryAt)} />
             {ticket.entryUser && (
               <Row
                 label="Registró"
@@ -185,11 +189,19 @@ export function TicketDetailPanel({
               </p>
               {loadingPreview ? (
                 <p className="mt-1 text-sm text-primary-600">Calculando...</p>
-              ) : preview?.coveredByMembership ? (
+              ) : previewError || !preview ? (
+                <div className="mt-1">
+                  <p className="text-3xl font-bold text-primary-900">—</p>
+                  <p className="mt-1 text-xs text-amber-800">
+                    No se pudo calcular la tarifa estimada. Reintente o revise la tarifa de esta
+                    categoría.
+                  </p>
+                </div>
+              ) : preview.coveredByMembership ? (
                 <p className="mt-1 text-xl font-bold text-emerald-700">Cubierto por membresía</p>
               ) : (
                 <p className="mt-1 text-3xl font-bold text-primary-900">
-                  {formatCurrency(preview?.total ?? 0)}
+                  {formatCurrency(preview.total)}
                 </p>
               )}
             </div>
@@ -266,10 +278,11 @@ export function TicketDetailPanel({
               {loadingHistory && <p className="text-xs text-gray-400">Cargando...</p>}
               <ul className="max-h-40 space-y-1 overflow-y-auto text-xs">
                 {history.map((h) => (
-                  <li key={h.id} className="flex justify-between gap-2 rounded bg-white px-2 py-1.5">
-                    <span>
-                      {formatDateTime(h.entryAt)}
-                    </span>
+                  <li
+                    key={h.id}
+                    className="flex justify-between gap-2 rounded bg-white px-2 py-1.5"
+                  >
+                    <span>{formatDateTime(h.entryAt)}</span>
                     <span className="font-medium">{h.status}</span>
                     <span>{formatCurrency(h.total ?? 0)}</span>
                   </li>

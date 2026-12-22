@@ -132,7 +132,7 @@ export async function getCashPrintDocument(
 
 export async function getMembershipPrintDocument(
   membershipId: string,
-  params?: { type?: PrintDocumentType; format?: PrintFormat },
+  params?: { type?: PrintDocumentType; format?: PrintFormat; scope?: 'group' | 'single' },
 ): Promise<ApiResponse<PrintResult>> {
   const { data } = await api.get(`/printing/memberships/${membershipId}/document`, { params });
   return data;

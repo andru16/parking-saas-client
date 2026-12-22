@@ -1,9 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { listPaymentHistory, listPaymentMethods } from '@/api/payments';
-import {
-  createMembershipPayment,
-  listMembershipPayments,
-} from '@/api/parkingMemberships';
+import { createMembershipPayment, listMembershipPayments } from '@/api/parkingMemberships';
 import { membershipKeys } from '@/modules/memberships/hooks/useMemberships';
 import { memberKeys } from '@/modules/members/hooks/useMembers';
 
@@ -46,11 +43,18 @@ export function useCreateOrgMembershipPayment() {
       memberId: string;
       vehicleId?: string | null;
       parkingMembershipId?: string | null;
+      groupId?: string | null;
       amount: number;
       method: string;
       paidAt?: string;
       notes?: string | null;
       kind?: 'new' | 'renewal' | 'other';
+      lines?: Array<{
+        parkingMembershipId?: string | null;
+        vehicleId?: string | null;
+        amount: number;
+        plate?: string | null;
+      }>;
     }) => createMembershipPayment(payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: orgPaymentKeys.all });

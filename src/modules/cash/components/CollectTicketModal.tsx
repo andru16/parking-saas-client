@@ -5,7 +5,11 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { TicketItem } from '@/api/tickets';
-import { usePaymentMethods, useCollectTicket, useExitPreview } from '@/modules/cash/hooks/usePayments';
+import {
+  usePaymentMethods,
+  useCollectTicket,
+  useExitPreview,
+} from '@/modules/cash/hooks/usePayments';
 
 const lineSchema = z.object({
   method: z.string().min(1, 'Seleccione método'),
@@ -27,7 +31,11 @@ interface CollectTicketModalProps {
 }
 
 export function CollectTicketModal({ ticket, open, onClose, onSuccess }: CollectTicketModalProps) {
-  const { data: preview, isLoading: loadingPreview } = useExitPreview(ticket.id, open);
+  const {
+    data: preview,
+    isLoading: loadingPreview,
+    isError: previewError,
+  } = useExitPreview(ticket.id, open);
   const {
     data: methods = [],
     isLoading: loadingMethods,
@@ -64,7 +72,8 @@ export function CollectTicketModal({ ticket, open, onClose, onSuccess }: Collect
   const remaining = total - paidSum;
   const needsPayment = Boolean(preview?.requiresPayment);
   const canCollect =
-    !needsPayment || (enabledMethods.length > 0 && Math.abs(remaining) < 0.001);
+    Boolean(preview) &&
+    (!needsPayment || (enabledMethods.length > 0 && Math.abs(remaining) < 0.001));
 
   useEffect(() => {
     if (!open || !preview) return;
@@ -83,6 +92,11 @@ export function CollectTicketModal({ ticket, open, onClose, onSuccess }: Collect
 
   async function onSubmit(values: FormValues) {
     setError(null);
+
+    if (!preview) {
+      setError('No se pudo calcular la tarifa estimada. Cierre e intente de nuevo.');
+      return;
+    }
 
     if (needsPayment && enabledMethods.length === 0) {
       setError('Configure al menos un método de pago activo en Configuración.');
@@ -125,6 +139,10 @@ export function CollectTicketModal({ ticket, open, onClose, onSuccess }: Collect
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="space-y-4 p-5">
           {loadingPreview ? (
             <p className="text-sm text-gray-400">Calculando...</p>
+          ) : previewError || !preview ? (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              No se pudo calcular la tarifa estimada (—). Cierre e intente de nuevo.
+            </p>
           ) : preview ? (
             <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm">
               <div className="flex justify-between">
@@ -231,9 +249,7 @@ export function CollectTicketModal({ ticket, open, onClose, onSuccess }: Collect
             </div>
           )}
 
-          {errors.lines && (
-            <p className="text-xs text-red-600">Verifique los métodos de pago</p>
-          )}
+          {errors.lines && <p className="text-xs text-red-600">Verifique los métodos de pago</p>}
 
           {error && (
             <p className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600">
