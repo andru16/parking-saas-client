@@ -27,14 +27,21 @@ export function useExitPreview(ticketId: string | null, enabled: boolean) {
       return res.data.preview;
     },
     enabled: enabled && Boolean(ticketId),
+    refetchInterval: 30_000,
+    staleTime: 0,
   });
 }
 
 export function useCollectTicket() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ ticketId, payments }: { ticketId: string; payments: { method: string; amount: number; reference?: string }[] }) =>
-      collectTicket(ticketId, payments),
+    mutationFn: ({
+      ticketId,
+      payments,
+    }: {
+      ticketId: string;
+      payments: { method: string; amount: number; reference?: string }[];
+    }) => collectTicket(ticketId, payments),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: operationsKeys.openTickets() });
       qc.invalidateQueries({ queryKey: operationsKeys.all });

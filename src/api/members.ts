@@ -24,7 +24,7 @@ export interface MemberDetail {
     _id: string;
     plate: string;
     status: string;
-    vehicleCategoryId?: { name?: string; color?: string } | null;
+    vehicleCategoryId?: { _id?: string; name?: string; color?: string } | null;
   }>;
   memberships: Array<{
     _id: string;
@@ -33,7 +33,8 @@ export interface MemberDetail {
     startDate: string;
     endDate: string;
     amount?: number;
-    vehicleId?: { plate?: string } | null;
+    groupId?: string | null;
+    vehicleId?: { _id?: string; plate?: string } | null;
   }>;
   payments: Array<{
     _id: string;

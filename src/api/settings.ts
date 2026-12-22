@@ -98,6 +98,7 @@ export interface MembershipPlanConfig {
   benefits: string[];
   reminderDaysBefore: number;
   isActive: boolean;
+  vehicleCategoryId?: string | null;
 }
 
 export interface OrgUserConfig {

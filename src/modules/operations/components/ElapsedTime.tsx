@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 
 /** Intervalo compartido para relojes de tickets abiertos (evita N timers). */
-const TICK_MS = 30_000;
+const TICK_MS = 1_000;
 const listeners = new Set<() => void>();
 let sharedTimer: ReturnType<typeof setInterval> | null = null;
-let sharedNow = Date.now();
 
 function ensureSharedTicker() {
   if (sharedTimer) return;
   sharedTimer = setInterval(() => {
-    sharedNow = Date.now();
     listeners.forEach((fn) => fn());
   }, TICK_MS);
 }
@@ -32,19 +30,13 @@ function formatElapsed(ms: number): string {
   return `${s}s`;
 }
 
-/** Tiempo transcurrido desde `from`/`since` — un solo ticker compartido cada 30s. */
-export function ElapsedTime({
-  from,
-  since,
-}: {
-  from?: string | Date;
-  since?: string | Date;
-}) {
-  const [, setTick] = useState(0);
+/** Tiempo transcurrido desde `from`/`since` — un solo ticker compartido cada 1s. */
+export function ElapsedTime({ from, since }: { from?: string | Date; since?: string | Date }) {
+  const [now, setNow] = useState(() => Date.now());
   const startValue = from ?? since;
 
   useEffect(() => {
-    const listener = () => setTick((n) => n + 1);
+    const listener = () => setNow(Date.now());
     listeners.add(listener);
     ensureSharedTicker();
     return () => releaseSharedTicker(listener);
@@ -52,9 +44,8 @@ export function ElapsedTime({
 
   if (!startValue) return <span>—</span>;
 
-  const start =
-    startValue instanceof Date ? startValue.getTime() : new Date(startValue).getTime();
-  const label = formatElapsed(sharedNow - start);
+  const start = startValue instanceof Date ? startValue.getTime() : new Date(startValue).getTime();
+  const label = formatElapsed(now - start);
 
   return <span className="tabular-nums text-slate-600">{label}</span>;
 }

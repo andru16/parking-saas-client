@@ -137,12 +137,14 @@ export function usePrintMembership() {
       membershipId,
       type = 'membership_payment',
       format = 'html',
+      scope = 'group',
     }: {
       membershipId: string;
       type?: PrintDocumentType;
       format?: PrintFormat;
+      scope?: 'group' | 'single';
     }) => {
-      const res = await getMembershipPrintDocument(membershipId, { type, format });
+      const res = await getMembershipPrintDocument(membershipId, { type, format, scope });
       return res.data;
     },
     onSuccess: maybePrintHtml,

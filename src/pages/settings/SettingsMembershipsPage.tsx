@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { MembershipPlanConfig } from '@/api/settings';
-import { SettingsFormActions, SettingsSectionShell } from '@/modules/settings/components/SettingsSectionShell';
+import {
+  SettingsFormActions,
+  SettingsSectionShell,
+} from '@/modules/settings/components/SettingsSectionShell';
 import {
   useSaveSettingsSection,
   useSettingsSectionData,
@@ -8,9 +11,10 @@ import {
 
 export function SettingsMembershipsPage() {
   const query = useSettingsSectionData('memberships');
+  const categoriesQuery = useSettingsSectionData('vehicle_categories');
   const save = useSaveSettingsSection('memberships');
 
-  if (query.isLoading) {
+  if (query.isLoading || categoriesQuery.isLoading) {
     return (
       <div className="rounded-xl border border-gray-200 bg-white p-6">
         <p className="text-sm text-gray-400">Cargando membresías...</p>
@@ -18,20 +22,30 @@ export function SettingsMembershipsPage() {
     );
   }
 
+  const categories = (categoriesQuery.data?.data.categories ?? [])
+    .filter((c) => c.isActive !== false && c.id)
+    .map((c) => ({ id: c.id as string, name: c.name }));
+
   return (
     <SettingsSectionShell
       title="Membresías"
-      description="Planes, duraciones, beneficios y recordatorios de vencimiento."
+      description="Planes, duraciones, beneficios, categoría de vehículo y recordatorios de vencimiento."
     >
       {({ readOnly, formKey, finishEditing, cancelEditing }) => (
         <MembershipsForm
           key={formKey}
           initial={query.data?.data.plans ?? []}
+          categories={categories}
           readOnly={readOnly}
           isSaving={save.isPending}
           onCancel={cancelEditing}
           onSave={async (plans) => {
-            await save.mutateAsync({ plans });
+            await save.mutateAsync({
+              plans: plans.map((plan) => ({
+                ...plan,
+                vehicleCategoryId: plan.vehicleCategoryId || null,
+              })),
+            });
             finishEditing();
           }}
         />
@@ -42,12 +56,14 @@ export function SettingsMembershipsPage() {
 
 function MembershipsForm({
   initial,
+  categories,
   readOnly,
   isSaving,
   onCancel,
   onSave,
 }: {
   initial: MembershipPlanConfig[];
+  categories: Array<{ id: string; name: string }>;
   readOnly: boolean;
   isSaving: boolean;
   onCancel: () => void;
@@ -131,13 +147,33 @@ function MembershipsForm({
               onChange={(e) =>
                 setPlans((prev) =>
                   prev.map((p, i) =>
-                    i === index
-                      ? { ...p, reminderDaysBefore: Number(e.target.value) || 0 }
-                      : p,
+                    i === index ? { ...p, reminderDaysBefore: Number(e.target.value) || 0 } : p,
                   ),
                 )
               }
             />
+            <label className="block text-sm">
+              <span className="mb-1 block text-gray-700">Categoría de vehículo</span>
+              <select
+                className={field}
+                disabled={readOnly}
+                value={plan.vehicleCategoryId ?? ''}
+                onChange={(e) =>
+                  setPlans((prev) =>
+                    prev.map((p, i) =>
+                      i === index ? { ...p, vehicleCategoryId: e.target.value || null } : p,
+                    ),
+                  )
+                }
+              >
+                <option value="">General (todas las categorías)</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -145,9 +181,7 @@ function MembershipsForm({
                 checked={plan.isActive}
                 onChange={(e) =>
                   setPlans((prev) =>
-                    prev.map((p, i) =>
-                      i === index ? { ...p, isActive: e.target.checked } : p,
-                    ),
+                    prev.map((p, i) => (i === index ? { ...p, isActive: e.target.checked } : p)),
                   )
                 }
               />
@@ -155,9 +189,7 @@ function MembershipsForm({
             </label>
           </div>
           <div>
-            <label className="mb-1 block text-sm text-gray-700">
-              Beneficios (uno por línea)
-            </label>
+            <label className="mb-1 block text-sm text-gray-700">Beneficios (uno por línea)</label>
             <textarea
               className={field}
               rows={2}
@@ -197,6 +229,7 @@ function MembershipsForm({
                 benefits: [],
                 reminderDaysBefore: 3,
                 isActive: true,
+                vehicleCategoryId: null,
               },
             ])
           }

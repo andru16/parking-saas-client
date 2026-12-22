@@ -1,6 +1,6 @@
 import { formatCurrency, formatDate } from '@/utils/localeFormat';
 import { useState } from 'react';
-import type { ParkingMembership } from '@/api/parkingMemberships';
+import type { MembershipGroup, ParkingMembership } from '@/api/parkingMemberships';
 import { hasPermission, PERMISSIONS } from '@/modules/auth/permissions';
 import { useAuth } from '@/modules/auth/AuthProvider';
 import {
@@ -10,7 +10,7 @@ import {
   MembershipFormModal,
   RenewMembershipModal,
 } from '@/modules/memberships/components/MembershipModals';
-import { useMembershipsList } from '@/modules/memberships/hooks/useMemberships';
+import { useMembershipGroupsList } from '@/modules/memberships/hooks/useMemberships';
 
 export function MembershipsPage() {
   const { user } = useAuth();
@@ -18,18 +18,20 @@ export function MembershipsPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editMembership, setEditMembership] = useState<ParkingMembership | null>(null);
-  const [renewId, setRenewId] = useState<string | null>(null);
+  const [renewTarget, setRenewTarget] = useState<{ groupId: string; membershipId?: string } | null>(
+    null,
+  );
 
-  const { data, isLoading } = useMembershipsList({
+  const { data, isLoading } = useMembershipGroupsList({
     page,
     search: search || undefined,
     status: status || undefined,
   });
 
-  const selectedMembership = data?.items.find((m) => m._id === selectedId) ?? null;
+  const selectedGroup = data?.items.find((g) => g.groupId === selectedGroupId) ?? null;
 
   return (
     <div className="space-y-6">
@@ -37,7 +39,7 @@ export function MembershipsPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Mensualidades</h1>
           <p className="text-sm text-slate-500">
-            Planes de estacionamiento, vigencia y vehículos cubiertos.
+            Planes de estacionamiento, vigencia y cobro por vehículo.
           </p>
         </div>
         {canManage && (
@@ -82,12 +84,12 @@ export function MembershipsPage() {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr>
-              <th className="px-4 py-3">Nombre</th>
-              <th className="px-4 py-3">Miembro</th>
-              <th className="px-4 py-3">Vehículo</th>
+              <th className="px-4 py-3">Cliente</th>
+              <th className="px-4 py-3">Vehículos</th>
+              <th className="px-4 py-3">Cobro por vehículo</th>
               <th className="px-4 py-3">Vigencia</th>
               <th className="px-4 py-3">Estado</th>
-              <th className="px-4 py-3">Monto</th>
+              <th className="px-4 py-3">Total mensual</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -105,22 +107,37 @@ export function MembershipsPage() {
                 </td>
               </tr>
             )}
-            {data?.items.map((m) => {
-              const displayStatus = m.displayStatus ?? m.status;
+            {data?.items.map((group) => {
+              const displayStatus = group.displayStatus ?? group.status ?? 'active';
               return (
                 <tr
-                  key={m._id}
-                  onClick={() => setSelectedId(m._id)}
+                  key={group.groupId}
+                  onClick={() => setSelectedGroupId(group.groupId)}
                   className={`cursor-pointer hover:bg-slate-50 ${
-                    selectedId === m._id ? 'bg-teal-50/40' : ''
+                    selectedGroupId === group.groupId ? 'bg-teal-50/40' : ''
                   }`}
                 >
-                  <td className="px-4 py-3 font-medium text-teal-800">{m.name}</td>
-                  <td className="px-4 py-3">{m.memberId?.name ?? '—'}</td>
-                  <td className="px-4 py-3">{m.vehicleId?.plate ?? '—'}</td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-teal-800">{group.member?.name ?? '—'}</p>
+                    <p className="text-xs text-slate-500">{group.name ?? 'Mensualidad'}</p>
+                  </td>
+                  <td className="px-4 py-3">
+                    <VehiclePlates group={group} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <ul className="space-y-0.5 text-xs text-slate-600">
+                      {group.vehicles.map((vehicle) => (
+                        <li key={vehicle.parkingMembershipId}>
+                          <span className="font-mono">{vehicle.plate ?? '—'}</span>
+                          {' · '}
+                          {formatCurrency(vehicle.amount)}
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    {formatDate(m.startDate)} –{' '}
-                    {formatDate(m.endDate)}
+                    {group.startDate ? formatDate(group.startDate) : '—'} –{' '}
+                    {group.endDate ? formatDate(group.endDate) : '—'}
                   </td>
                   <td className="px-4 py-3">
                     <span
@@ -129,11 +146,7 @@ export function MembershipsPage() {
                       {DISPLAY_STATUS_LABELS[displayStatus] ?? displayStatus}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    {m.amount != null
-                      ? formatCurrency(m.amount)
-                      : '—'}
-                  </td>
+                  <td className="px-4 py-3 font-medium">{formatCurrency(group.totalAmount)}</td>
                 </tr>
               );
             })}
@@ -162,28 +175,53 @@ export function MembershipsPage() {
         </div>
       )}
 
-      {selectedId && (
+      {selectedGroupId && (
         <MembershipDetailPanel
-          membershipId={selectedId}
-          onClose={() => setSelectedId(null)}
-          onEdit={() => {
-            if (selectedMembership) setEditMembership(selectedMembership);
+          groupId={selectedGroupId}
+          membershipId={selectedGroup?.vehicles[0]?.parkingMembershipId}
+          onClose={() => setSelectedGroupId(null)}
+          onEdit={(membership) => setEditMembership(membership)}
+          onRenew={() =>
+            setRenewTarget({
+              groupId: selectedGroupId,
+              membershipId: selectedGroup?.vehicles[0]?.parkingMembershipId,
+            })
+          }
+          onChangeStatus={(nextStatus) => {
+            if (nextStatus === 'cancelled') {
+              setSelectedGroupId(null);
+            }
           }}
-          onRenew={() => setRenewId(selectedId)}
-          onChangeStatus={() => {}}
         />
       )}
 
       {showForm && <MembershipFormModal onClose={() => setShowForm(false)} />}
       {editMembership && (
-        <MembershipFormModal
-          membership={editMembership}
-          onClose={() => setEditMembership(null)}
+        <MembershipFormModal membership={editMembership} onClose={() => setEditMembership(null)} />
+      )}
+      {renewTarget && (
+        <RenewMembershipModal
+          groupId={renewTarget.groupId}
+          membershipId={renewTarget.membershipId}
+          onClose={() => setRenewTarget(null)}
         />
       )}
-      {renewId && (
-        <RenewMembershipModal membershipId={renewId} onClose={() => setRenewId(null)} />
-      )}
+    </div>
+  );
+}
+
+function VehiclePlates({ group }: { group: MembershipGroup }) {
+  if (group.vehicles.length === 0) return <span>—</span>;
+  return (
+    <div className="flex flex-wrap gap-1">
+      {group.vehicles.map((vehicle) => (
+        <span
+          key={vehicle.parkingMembershipId}
+          className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-800"
+        >
+          {vehicle.plate ?? '—'}
+        </span>
+      ))}
     </div>
   );
 }

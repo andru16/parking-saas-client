@@ -60,6 +60,7 @@ export async function listVehicles(params?: {
   search?: string;
   status?: string;
   presence?: string;
+  memberId?: string;
 }): Promise<ApiResponse<{ items: VehicleListItem[]; pagination: Pagination }>> {
   const { data } = await api.get('/vehicles', { params });
   return data;

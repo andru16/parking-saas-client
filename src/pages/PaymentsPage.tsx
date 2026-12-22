@@ -1,7 +1,8 @@
 import { formatCurrency, formatDate, formatDateTime } from '@/utils/localeFormat';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { listMembers } from '@/api/members';
 import { listVehicles } from '@/api/vehicles';
+import { listMembershipGroups, type MembershipGroup } from '@/api/parkingMemberships';
 import { useAuth } from '@/modules/auth/AuthProvider';
 import { hasPermission, PERMISSIONS } from '@/modules/auth/permissions';
 import {
@@ -64,9 +65,7 @@ export function PaymentsPage() {
             type="button"
             onClick={() => setTab(t.id)}
             className={`rounded-lg px-4 py-2 text-sm font-medium ${
-              tab === t.id
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:bg-slate-100'
+              tab === t.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             {t.label}
@@ -135,11 +134,16 @@ function MembershipPaymentsTab() {
             )}
             {data?.items.map((p) => (
               <tr key={p._id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 whitespace-nowrap">
-                  {formatDateTime(p.paidAt)}
-                </td>
+                <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(p.paidAt)}</td>
                 <td className="px-4 py-3">{p.memberId?.name ?? '—'}</td>
-                <td className="px-4 py-3">{p.vehicleId?.plate ?? '—'}</td>
+                <td className="px-4 py-3">
+                  {p.lines && p.lines.length > 0
+                    ? p.lines
+                        .map((line) => line.plate)
+                        .filter(Boolean)
+                        .join(', ')
+                    : (p.vehicleId?.plate ?? '—')}
+                </td>
                 <td className="px-4 py-3">{p.parkingMembershipId?.name ?? '—'}</td>
                 <td className="px-4 py-3">{formatMoney(p.amount)}</td>
                 <td className="px-4 py-3">{p.method}</td>
@@ -181,14 +185,38 @@ function RegisterPaymentModal({ onClose }: { onClose: () => void }) {
   const { data: methods } = useOrgPaymentMethods();
   const [memberId, setMemberId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
+  const [groupId, setGroupId] = useState('');
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('');
+  const selectedMethod = method || methods?.[0]?.code || '';
   const [paidAt, setPaidAt] = useState(new Date().toISOString().slice(0, 16));
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const [members, setMembers] = useState<Array<{ _id: string; name: string }>>([]);
   const [vehicles, setVehicles] = useState<Array<{ _id: string; plate: string }>>([]);
+  const [groups, setGroups] = useState<MembershipGroup[]>([]);
+
+  const selectedGroup = groups.find((g) => g.groupId === groupId) ?? null;
+  const paymentLines = useMemo(() => {
+    if (!selectedGroup) return [];
+    if (vehicleId) {
+      return selectedGroup.vehicles
+        .filter((v) => v.vehicleId === vehicleId)
+        .map((v) => ({
+          parkingMembershipId: v.parkingMembershipId,
+          vehicleId: v.vehicleId ?? null,
+          amount: Number(v.amount) || 0,
+          plate: v.plate ?? null,
+        }));
+    }
+    return selectedGroup.vehicles.map((v) => ({
+      parkingMembershipId: v.parkingMembershipId,
+      vehicleId: v.vehicleId ?? null,
+      amount: Number(v.amount) || 0,
+      plate: v.plate ?? null,
+    }));
+  }, [selectedGroup, vehicleId]);
 
   useEffect(() => {
     void listMembers({ limit: 100, status: 'active' }).then((res) => {
@@ -197,19 +225,31 @@ function RegisterPaymentModal({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (methods?.length && !method) {
-      setMethod(methods[0].code);
-    }
-  }, [methods, method]);
-
-  useEffect(() => {
-    if (!memberId) {
-      setVehicles([]);
-      return;
-    }
-    void listVehicles({ limit: 50 }).then((res) => {
-      setVehicles(res.data.items.map((v) => ({ _id: v._id, plate: v.plate })));
+    if (!memberId) return;
+    let active = true;
+    void Promise.all([
+      listVehicles({ memberId, limit: 100 }),
+      listMembershipGroups({ memberId, limit: 50 }),
+    ]).then(([vehiclesRes, groupsRes]) => {
+      if (!active) return;
+      setVehicles(vehiclesRes.data.items.map((v) => ({ _id: v._id, plate: v.plate })));
+      const nextGroups = groupsRes.data.items ?? [];
+      setGroups(nextGroups);
+      const preferred =
+        nextGroups.find((g) => g.status === 'active' || g.displayStatus === 'active') ??
+        nextGroups[0];
+      if (preferred) {
+        setGroupId(preferred.groupId);
+        setAmount(String(preferred.totalAmount ?? 0));
+      } else {
+        setGroupId('');
+        setAmount('');
+      }
+      setVehicleId('');
     });
+    return () => {
+      active = false;
+    };
   }, [memberId]);
 
   return (
@@ -219,18 +259,30 @@ function RegisterPaymentModal({ onClose }: { onClose: () => void }) {
         onSubmit={async (e) => {
           e.preventDefault();
           setError(null);
-          if (!memberId || !amount || !method) {
+          if (!memberId || !amount || !selectedMethod) {
             setError('Complete los campos requeridos');
             return;
           }
           try {
+            const selectedVehicleMembership = selectedGroup?.vehicles.find(
+              (v) => v.vehicleId === vehicleId,
+            );
+            const linesTotal = paymentLines.reduce((sum, line) => sum + line.amount, 0);
+            const amountNumber = Number(amount);
             await create.mutateAsync({
               memberId,
               vehicleId: vehicleId || null,
-              amount: Number(amount),
-              method,
+              parkingMembershipId: selectedVehicleMembership?.parkingMembershipId ?? null,
+              groupId: selectedGroup?.memberships[0]?.groupId ?? null,
+              amount: amountNumber,
+              method: selectedMethod,
               paidAt: new Date(paidAt).toISOString(),
               notes: notes || null,
+              kind: 'other',
+              lines:
+                paymentLines.length > 0 && Math.abs(amountNumber - linesTotal) < 0.01
+                  ? paymentLines
+                  : undefined,
             });
             onClose();
           } catch (err) {
@@ -243,7 +295,14 @@ function RegisterPaymentModal({ onClose }: { onClose: () => void }) {
         <select
           required
           value={memberId}
-          onChange={(e) => setMemberId(e.target.value)}
+          onChange={(e) => {
+            setMemberId(e.target.value);
+            setVehicles([]);
+            setGroups([]);
+            setVehicleId('');
+            setGroupId('');
+            setAmount('');
+          }}
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         >
           <option value="">Seleccionar miembro *</option>
@@ -254,12 +313,50 @@ function RegisterPaymentModal({ onClose }: { onClose: () => void }) {
           ))}
         </select>
 
+        {groups.length > 0 && (
+          <select
+            value={groupId}
+            onChange={(e) => {
+              const nextGroupId = e.target.value;
+              setGroupId(nextGroupId);
+              setVehicleId('');
+              const nextGroup = groups.find((g) => g.groupId === nextGroupId);
+              setAmount(String(nextGroup?.totalAmount ?? 0));
+            }}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          >
+            <option value="">Mensualidad / grupo</option>
+            {groups.map((g) => (
+              <option key={g.groupId} value={g.groupId}>
+                {(g.name ?? 'Mensualidad') +
+                  ' · ' +
+                  g.vehicles
+                    .map((v) => v.plate)
+                    .filter(Boolean)
+                    .join(', ') +
+                  ' · ' +
+                  formatMoney(g.totalAmount)}
+              </option>
+            ))}
+          </select>
+        )}
+
         <select
           value={vehicleId}
-          onChange={(e) => setVehicleId(e.target.value)}
+          onChange={(e) => {
+            const nextVehicleId = e.target.value;
+            setVehicleId(nextVehicleId);
+            if (!selectedGroup) return;
+            if (nextVehicleId) {
+              const vehicle = selectedGroup.vehicles.find((v) => v.vehicleId === nextVehicleId);
+              setAmount(String(vehicle?.amount ?? 0));
+              return;
+            }
+            setAmount(String(selectedGroup.totalAmount ?? 0));
+          }}
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         >
-          <option value="">Vehículo (opcional)</option>
+          <option value="">Todos los vehículos del grupo</option>
           {vehicles.map((v) => (
             <option key={v._id} value={v._id}>
               {v.plate}
@@ -267,10 +364,33 @@ function RegisterPaymentModal({ onClose }: { onClose: () => void }) {
           ))}
         </select>
 
+        {paymentLines.length > 0 && (
+          <div className="rounded-xl border border-teal-100 bg-teal-50 p-3 text-sm">
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
+              Cobro por vehículo
+            </p>
+            <ul className="mt-2 space-y-1">
+              {paymentLines.map((line) => (
+                <li
+                  key={line.parkingMembershipId ?? line.plate ?? ''}
+                  className="flex justify-between"
+                >
+                  <span className="font-mono">{line.plate ?? '—'}</span>
+                  <span>{formatMoney(line.amount)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 flex justify-between border-t border-teal-200 pt-2 font-semibold">
+              <span>Total esperado</span>
+              <span>{formatMoney(paymentLines.reduce((sum, line) => sum + line.amount, 0))}</span>
+            </div>
+          </div>
+        )}
+
         <input
           required
           type="number"
-          min="1"
+          min="0"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           placeholder="Monto *"
@@ -279,7 +399,7 @@ function RegisterPaymentModal({ onClose }: { onClose: () => void }) {
 
         <select
           required
-          value={method}
+          value={selectedMethod}
           onChange={(e) => setMethod(e.target.value)}
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         >
@@ -335,8 +455,8 @@ function SaasPaymentsTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 text-sm text-amber-900">
-        La activación y renovación del plan SaaS es gestionada por el Super Admin hasta
-        implementar Wompi. No hay pasarela de pago aquí.
+        La activación y renovación del plan SaaS es gestionada por el Super Admin hasta implementar
+        Wompi. No hay pasarela de pago aquí.
       </div>
 
       {!sub?.hasSubscription || !sub.plan ? (
@@ -365,9 +485,7 @@ function SaasPaymentsTab() {
               </h2>
               <p className="mt-1 text-sm text-slate-600">
                 Estado:{' '}
-                <span className="font-medium">
-                  {STATUS_LABELS[sub.status ?? ''] ?? sub.status}
-                </span>
+                <span className="font-medium">{STATUS_LABELS[sub.status ?? ''] ?? sub.status}</span>
                 {sub.billingCycle
                   ? ` · Ciclo: ${BILLING_CYCLE_LABELS[sub.billingCycle] ?? sub.billingCycle}`
                   : null}
@@ -377,9 +495,7 @@ function SaasPaymentsTab() {
               <p>
                 Inicio:{' '}
                 <span className="font-medium text-slate-900">
-                  {sub.startDate
-                    ? formatDate(sub.startDate)
-                    : '—'}
+                  {sub.startDate ? formatDate(sub.startDate) : '—'}
                 </span>
               </p>
               <p className="mt-1">
@@ -460,9 +576,7 @@ function PaymentHistoryTab() {
             )}
             {data?.items.map((p) => (
               <tr key={`${p.source}-${p.id}`} className="hover:bg-slate-50">
-                <td className="px-4 py-3 whitespace-nowrap">
-                  {formatDateTime(p.paidAt)}
-                </td>
+                <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(p.paidAt)}</td>
                 <td className="px-4 py-3">{SOURCE_LABELS[p.source] ?? p.source}</td>
                 <td className="px-4 py-3">{formatMoney(p.amount)}</td>
                 <td className="px-4 py-3">{p.method}</td>
