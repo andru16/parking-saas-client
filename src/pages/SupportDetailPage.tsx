@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -85,7 +86,7 @@ export function SupportDetailPage() {
                 <span className="font-medium text-slate-700">
                   {name || 'Usuario'} {isPlatform ? '· Soporte' : ''}
                 </span>
-                <span>{new Date(m.createdAt).toLocaleString('es-CO')}</span>
+                <span>{formatDateTime(m.createdAt)}</span>
               </div>
               <p className="whitespace-pre-wrap text-sm text-slate-800">{m.body}</p>
             </div>

@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -87,7 +88,7 @@ function PendingRequestCard({ request }: { request: ActivationRequest }) {
           <dt className="text-slate-500">Enviada</dt>
           <dd className="font-medium text-slate-900">
             {request.createdAt
-              ? new Date(request.createdAt).toLocaleString('es-CO')
+              ? formatDateTime(request.createdAt)
               : '—'}
           </dd>
         </div>

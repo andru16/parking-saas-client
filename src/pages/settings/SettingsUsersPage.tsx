@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -190,10 +191,7 @@ export function SettingsUsersPage() {
                 </td>
                 <td className="px-4 py-3 text-gray-500">
                   {user.lastLoginAt
-                    ? new Date(user.lastLoginAt).toLocaleString('es-CO', {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                      })
+                    ? formatDateTime(user.lastLoginAt)
                     : '—'}
                 </td>
                 <td className="px-4 py-3">

@@ -1,3 +1,4 @@
+import { formatCurrency, formatDate, formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import type { Member } from '@/api/members';
 import { listVehicles } from '@/api/vehicles';
@@ -9,12 +10,7 @@ import {
 import { MemberFormModal } from '@/modules/members/components/MemberFormModal';
 
 function formatMoney(amount: number) {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return formatCurrency(amount);
 }
 
 const TABS = [
@@ -134,11 +130,11 @@ function MemberDataTab({ member }: { member: Member }) {
       <Field label="Observaciones" value={member.notes ?? '—'} className="sm:col-span-2" />
       <Field
         label="Creado"
-        value={member.createdAt ? new Date(member.createdAt).toLocaleString('es-CO') : '—'}
+        value={member.createdAt ? formatDateTime(member.createdAt) : '—'}
       />
       <Field
         label="Actualizado"
-        value={member.updatedAt ? new Date(member.updatedAt).toLocaleString('es-CO') : '—'}
+        value={member.updatedAt ? formatDateTime(member.updatedAt) : '—'}
       />
     </dl>
   );
@@ -295,8 +291,8 @@ function MemberMembershipsTab({
               <td className="px-3 py-2">{m.name}</td>
               <td className="px-3 py-2">{m.vehicleId?.plate ?? '—'}</td>
               <td className="px-3 py-2 whitespace-nowrap">
-                {new Date(m.startDate).toLocaleDateString('es-CO')} –{' '}
-                {new Date(m.endDate).toLocaleDateString('es-CO')}
+                {formatDate(m.startDate)} –{' '}
+                {formatDate(m.endDate)}
               </td>
               <td className="px-3 py-2">
                 {m.amount != null ? formatMoney(m.amount) : '—'}
@@ -342,7 +338,7 @@ function MemberPaymentsTab({
           {payments.map((p) => (
             <tr key={p._id}>
               <td className="px-3 py-2 whitespace-nowrap">
-                {new Date(p.paidAt).toLocaleString('es-CO')}
+                {formatDateTime(p.paidAt)}
               </td>
               <td className="px-3 py-2">{formatMoney(p.amount)}</td>
               <td className="px-3 py-2">{p.method}</td>
@@ -393,10 +389,10 @@ function MemberEntriesTab({
             <tr key={e._id}>
               <td className="px-3 py-2">{e.vehicleId?.plate ?? '—'}</td>
               <td className="px-3 py-2 whitespace-nowrap">
-                {new Date(e.entryAt).toLocaleString('es-CO')}
+                {formatDateTime(e.entryAt)}
               </td>
               <td className="px-3 py-2 whitespace-nowrap">
-                {e.exitAt ? new Date(e.exitAt).toLocaleString('es-CO') : '—'}
+                {e.exitAt ? formatDateTime(e.exitAt) : '—'}
               </td>
               <td className="px-3 py-2">
                 {e.coveredByMembership

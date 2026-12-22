@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useQuery } from '@tanstack/react-query';
 import { fetchReport } from '@/api/reports';
 import { useAuth } from '@/modules/auth/AuthProvider';
@@ -76,7 +77,7 @@ export function RecentActivity() {
                   </p>
                   <p className="text-xs text-slate-500">
                     {String(row.description ?? module)}
-                    {when ? ` · ${when.toLocaleString('es-CO')}` : ''}
+                    {when ? ` · ${formatDateTime(when)}` : ''}
                   </p>
                 </li>
               );
@@ -90,7 +91,7 @@ export function RecentActivity() {
                 <p className="font-mono text-sm font-semibold text-slate-900">{plate}</p>
                 <p className="text-xs text-slate-500">
                   {status}
-                  {entryAt ? ` · ${entryAt.toLocaleString('es-CO')}` : ''}
+                  {entryAt ? ` · ${formatDateTime(entryAt)}` : ''}
                 </p>
               </li>
             );

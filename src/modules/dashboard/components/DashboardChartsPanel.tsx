@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/localeFormat';
 import type { ReactNode } from 'react';
 import {
   Bar,
@@ -44,7 +45,7 @@ export function DashboardChartsPanel({ charts, isLoading }: DashboardChartsPanel
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
             <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} />
             <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-            <Tooltip formatter={(v) => `$${Number(v ?? 0).toLocaleString('es-CO')}`} />
+            <Tooltip formatter={(v) => formatCurrency(Number(v ?? 0))} />
             <Bar dataKey="total" fill="#0d9488" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
@@ -56,7 +57,7 @@ export function DashboardChartsPanel({ charts, isLoading }: DashboardChartsPanel
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
             <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} />
             <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-            <Tooltip formatter={(v) => `$${Number(v ?? 0).toLocaleString('es-CO')}`} />
+            <Tooltip formatter={(v) => formatCurrency(Number(v ?? 0))} />
             <Bar dataKey="total" fill="#0f766e" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
@@ -146,7 +147,7 @@ export function DashboardChartsPanel({ charts, isLoading }: DashboardChartsPanel
                 <Cell key={index} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip formatter={(v) => `$${Number(v ?? 0).toLocaleString('es-CO')}`} />
+            <Tooltip formatter={(v) => formatCurrency(Number(v ?? 0))} />
             <Legend />
           </PieChart>
         </ResponsiveContainer>
@@ -158,7 +159,7 @@ export function DashboardChartsPanel({ charts, isLoading }: DashboardChartsPanel
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
             <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} />
             <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-            <Tooltip formatter={(v) => `$${Number(v ?? 0).toLocaleString('es-CO')}`} />
+            <Tooltip formatter={(v) => formatCurrency(Number(v ?? 0))} />
             <Legend />
             <Line
               type="monotone"

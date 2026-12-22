@@ -1,3 +1,4 @@
+import { formatCurrency, formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import type { CashRegisterSession } from '@/api/cashRegisters';
 import { usePrintCash, useReprintDocument } from '@/modules/printing/hooks/usePrinting';
@@ -33,10 +34,7 @@ export function CashRegisterHistoryList({ sessions, isLoading }: CashRegisterHis
               </p>
               <p className="mt-0.5 text-xs text-gray-500">
                 {session.closedAt
-                  ? new Date(session.closedAt).toLocaleString('es-CO', {
-                      dateStyle: 'short',
-                      timeStyle: 'short',
-                    })
+                  ? formatDateTime(session.closedAt)
                   : '—'}
               </p>
             </div>
@@ -45,7 +43,7 @@ export function CashRegisterHistoryList({ sessions, isLoading }: CashRegisterHis
                 $
                 {(
                   session.closingSummary?.totalCollected ?? session.calculatedAmount
-                ).toLocaleString('es-CO')}
+                ).toLocaleString()}
               </p>
               {session.difference != null && session.difference !== 0 && (
                 <p
@@ -53,7 +51,7 @@ export function CashRegisterHistoryList({ sessions, isLoading }: CashRegisterHis
                     session.difference < 0 ? 'text-red-600' : 'text-amber-600'
                   }`}
                 >
-                  Dif. ${session.difference.toLocaleString('es-CO')}
+                  Dif. {formatCurrency(session.difference)}
                 </p>
               )}
             </div>

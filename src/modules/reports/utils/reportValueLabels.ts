@@ -1,3 +1,4 @@
+import { formatCurrency, formatDateTime, formatNumber } from '@/utils/localeFormat';
 /** Etiquetas en español para valores de enumeración en reportes. */
 export const REPORT_STATUS_LABELS: Record<string, string> = {
   open: 'Abierto',
@@ -61,17 +62,14 @@ export function formatReportCell(key: string, value: unknown): string {
   if (typeof value === 'string' && ALL_VALUE_LABELS[value]) return ALL_VALUE_LABELS[value];
 
   if (value instanceof Date || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value))) {
-    return new Date(String(value)).toLocaleString('es-CO', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-    });
+    return formatDateTime(String(value));
   }
 
   if (typeof value === 'number') {
     if (['total', 'amount', 'openingAmount', 'calculatedAmount', 'closingAmount', 'difference'].includes(key)) {
-      return value.toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+      return formatCurrency(value);
     }
-    return value.toLocaleString('es-CO');
+    return formatNumber(value);
   }
 
   return String(localized);

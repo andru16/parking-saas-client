@@ -1,3 +1,4 @@
+import { formatTime } from '@/utils/localeFormat';
 import { useMemo, useState } from 'react';
 import type { TicketItem } from '@/api/tickets';
 import { ElapsedTime } from '@/modules/operations/components/ElapsedTime';
@@ -176,10 +177,7 @@ export function ActiveTicketsPanel({
                         <ElapsedTime from={ticket.entryAt} />
                       </p>
                       <p className="text-xs text-gray-500">
-                        {new Date(ticket.entryAt).toLocaleTimeString('es-CO', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
+                        {formatTime(ticket.entryAt)}
                       </p>
                     </div>
                   </div>

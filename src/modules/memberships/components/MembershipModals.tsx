@@ -1,3 +1,4 @@
+import { formatCurrency, formatDate, formatDateTime } from '@/utils/localeFormat';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import type { MembershipStatus, ParkingMembership } from '@/api/parkingMemberships';
@@ -19,12 +20,7 @@ import {
 } from '@/modules/operations/utils/colombianPlate';
 
 function formatMoney(amount: number) {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return formatCurrency(amount);
 }
 
 export const DISPLAY_STATUS_LABELS: Record<string, string> = {
@@ -478,7 +474,7 @@ export function MembershipFormModal({
           min="0"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder="Valor (COP)"
+          placeholder="Valor"
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         />
 
@@ -713,8 +709,8 @@ export function MembershipDetailPanel({
         <div>
           <dt className="text-slate-500">Vigencia</dt>
           <dd className="font-medium">
-            {new Date(membership.startDate).toLocaleDateString('es-CO')} –{' '}
-            {new Date(membership.endDate).toLocaleDateString('es-CO')}
+            {formatDate(membership.startDate)} –{' '}
+            {formatDate(membership.endDate)}
           </dd>
         </div>
         <div>
@@ -754,7 +750,7 @@ export function MembershipDetailPanel({
                 {payments.map((p) => (
                   <tr key={p._id}>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      {new Date(p.paidAt).toLocaleString('es-CO')}
+                      {formatDateTime(p.paidAt)}
                     </td>
                     <td className="px-3 py-2">{formatMoney(p.amount)}</td>
                     <td className="px-3 py-2">{p.method}</td>

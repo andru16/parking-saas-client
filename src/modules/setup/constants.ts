@@ -47,9 +47,18 @@ export const TIMEZONES = [
   'America/Lima',
   'America/Santiago',
   'America/Buenos_Aires',
+  'America/Guayaquil',
+  'America/Panama',
+  'America/Costa_Rica',
+  'America/Guatemala',
+  'America/Santo_Domingo',
+  'America/Montevideo',
+  'America/Caracas',
+  'America/New_York',
+  'Europe/Madrid',
   'UTC',
 ] as const;
 
 export const DATE_FORMATS = ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'] as const;
 
-export const CURRENCIES = ['COP', 'USD', 'MXN', 'PEN', 'CLP', 'ARS'] as const;
+export const CURRENCIES = ['COP', 'USD', 'MXN', 'PEN', 'CLP', 'ARS', 'EUR'] as const;

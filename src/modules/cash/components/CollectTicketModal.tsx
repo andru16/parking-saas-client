@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/localeFormat';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -149,7 +150,7 @@ export function CollectTicketModal({ ticket, open, onClose, onSuccess }: Collect
               )}
               <div className="flex justify-between border-t border-gray-200 pt-2 text-lg font-bold">
                 <span>Total</span>
-                <span>${preview.total.toLocaleString('es-CO')}</span>
+                <span>{formatCurrency(preview.total)}</span>
               </div>
             </div>
           ) : null}
@@ -224,7 +225,7 @@ export function CollectTicketModal({ ticket, open, onClose, onSuccess }: Collect
 
               {enabledMethods.length > 0 && (
                 <p className={`text-sm ${remaining === 0 ? 'text-emerald-600' : 'text-amber-600'}`}>
-                  Restante: ${remaining.toLocaleString('es-CO')}
+                  Restante: {formatCurrency(remaining)}
                 </p>
               )}
             </div>

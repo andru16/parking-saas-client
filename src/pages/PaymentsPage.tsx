@@ -1,3 +1,4 @@
+import { formatCurrency, formatDate, formatDateTime } from '@/utils/localeFormat';
 import { useEffect, useState } from 'react';
 import { listMembers } from '@/api/members';
 import { listVehicles } from '@/api/vehicles';
@@ -35,12 +36,7 @@ const SOURCE_LABELS: Record<string, string> = {
 type TabId = 'memberships' | 'saas' | 'history';
 
 function formatMoney(amount: number) {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return formatCurrency(amount);
 }
 
 export function PaymentsPage() {
@@ -140,7 +136,7 @@ function MembershipPaymentsTab() {
             {data?.items.map((p) => (
               <tr key={p._id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 whitespace-nowrap">
-                  {new Date(p.paidAt).toLocaleString('es-CO')}
+                  {formatDateTime(p.paidAt)}
                 </td>
                 <td className="px-4 py-3">{p.memberId?.name ?? '—'}</td>
                 <td className="px-4 py-3">{p.vehicleId?.plate ?? '—'}</td>
@@ -382,14 +378,14 @@ function SaasPaymentsTab() {
                 Inicio:{' '}
                 <span className="font-medium text-slate-900">
                   {sub.startDate
-                    ? new Date(sub.startDate).toLocaleDateString('es-CO')
+                    ? formatDate(sub.startDate)
                     : '—'}
                 </span>
               </p>
               <p className="mt-1">
                 Vence:{' '}
                 <span className="font-medium text-slate-900">
-                  {sub.endDate ? new Date(sub.endDate).toLocaleDateString('es-CO') : '—'}
+                  {sub.endDate ? formatDate(sub.endDate) : '—'}
                 </span>
               </p>
               <p className="mt-1">
@@ -400,7 +396,7 @@ function SaasPaymentsTab() {
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {sub.autoRenewal && sub.nextRenewalAt
-                  ? `Próxima renovación: ${new Date(sub.nextRenewalAt).toLocaleDateString('es-CO')}`
+                  ? `Próxima renovación: ${formatDate(sub.nextRenewalAt)}`
                   : 'Renovación automática desactivada'}
               </p>
             </div>
@@ -465,7 +461,7 @@ function PaymentHistoryTab() {
             {data?.items.map((p) => (
               <tr key={`${p.source}-${p.id}`} className="hover:bg-slate-50">
                 <td className="px-4 py-3 whitespace-nowrap">
-                  {new Date(p.paidAt).toLocaleString('es-CO')}
+                  {formatDateTime(p.paidAt)}
                 </td>
                 <td className="px-4 py-3">{SOURCE_LABELS[p.source] ?? p.source}</td>
                 <td className="px-4 py-3">{formatMoney(p.amount)}</td>

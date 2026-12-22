@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -150,7 +151,7 @@ export function NotificationBell({
                         {n.message}
                       </span>
                       <span className="mt-1 block text-[11px] text-slate-400">
-                        {new Date(n.createdAt).toLocaleString('es-CO')}
+                        {formatDateTime(n.createdAt)}
                       </span>
                     </span>
                   </button>

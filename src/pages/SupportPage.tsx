@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -169,7 +170,7 @@ export function SupportPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-slate-500">
-                  {t.updatedAt ? new Date(t.updatedAt).toLocaleString('es-CO') : '—'}
+                  {t.updatedAt ? formatDateTime(t.updatedAt) : '—'}
                 </td>
               </tr>
             ))}

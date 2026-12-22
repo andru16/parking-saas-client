@@ -1,3 +1,4 @@
+import { formatCurrency, formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/modules/auth/AuthProvider';
@@ -68,8 +69,7 @@ export function CashRegisterPage() {
                 {session.cashPoint?.name ?? 'Caja activa'}
               </p>
               <p className="text-sm text-emerald-700">
-                Abierta {new Date(session.openedAt).toLocaleString('es-CO')} — Fondo: $
-                {session.openingAmount.toLocaleString('es-CO')}
+                Abierta {formatDateTime(session.openedAt)} — Fondo: {formatCurrency(session.openingAmount)}
               </p>
             </div>
             <button

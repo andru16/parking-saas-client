@@ -1,3 +1,4 @@
+import { useAuth } from '@/modules/auth/AuthProvider';
 import { useEffect, useId, useMemo, useState, type RefObject } from 'react';
 import type { PlateLookupResult, TicketItem, VehicleCategoryOption } from '@/api/tickets';
 import { useOpenTicket, usePlateLookup, useVehicleCategories } from '@/modules/operations/hooks/useOperations';
@@ -14,6 +15,9 @@ interface EntryPanelProps {
 }
 
 export function EntryPanel({ onTicketOpened, plateInputRef, cashOpen }: EntryPanelProps) {
+  const { user } = useAuth();
+  const orgCountry = user?.organization?.country ?? null;
+  const orgCurrency = user?.organization?.currency ?? null;
   const plateFieldId = useId();
   const [plateInput, setPlateInput] = useState('');
   const [debouncedPlate, setDebouncedPlate] = useState('');
@@ -29,8 +33,8 @@ export function EntryPanel({ onTicketOpened, plateInputRef, cashOpen }: EntryPan
   const lookupEnabled = Boolean(plate.length >= 2);
 
   const plateResolution = useMemo(
-    () => resolveCategoryFromPlate(plate, categories),
-    [plate, categories],
+    () => resolveCategoryFromPlate(plate, categories, { country: orgCountry, currency: orgCurrency }),
+    [plate, categories, orgCountry, orgCurrency],
   );
 
   const { data: lookup, isFetching: isLookingUp } = usePlateLookup(plate, lookupEnabled);

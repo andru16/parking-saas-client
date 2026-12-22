@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -226,7 +227,7 @@ export function NotificationsCenter({
                     <h2 className="mt-1 text-sm font-semibold text-slate-900">{n.title}</h2>
                     <p className="mt-0.5 text-sm text-slate-600">{n.message}</p>
                     <p className="mt-1 text-xs text-slate-400">
-                      {new Date(n.createdAt).toLocaleString('es-CO')}
+                      {formatDateTime(n.createdAt)}
                       {n.actionUrl && (
                         <>
                           {' · '}

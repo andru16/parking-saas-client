@@ -1,3 +1,4 @@
+import { formatTime } from '@/utils/localeFormat';
 import { Link } from 'react-router-dom';
 import { useCurrentCashRegister } from '@/modules/cash/hooks/useCashRegister';
 
@@ -12,10 +13,7 @@ export function CashRegisterBanner() {
         <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
         <span>
           Caja abierta ·{' '}
-          {new Date(session.openedAt).toLocaleTimeString('es-CO', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          {formatTime(session.openedAt)}
         </span>
         <Link to="/cash" className="font-medium text-emerald-700 hover:underline">
           Ver

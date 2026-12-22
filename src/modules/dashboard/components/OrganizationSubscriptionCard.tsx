@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/localeFormat';
 import { useAuth } from '@/modules/auth/AuthProvider';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -56,7 +57,7 @@ export function OrganizationSubscriptionCard() {
           {isGrace && sub.gracePeriodEndsAt && (
             <p className="mt-2 text-sm text-amber-800">
               Período de gracia hasta{' '}
-              {new Date(sub.gracePeriodEndsAt).toLocaleDateString('es-CO')}. Renueva para
+              {formatDate(sub.gracePeriodEndsAt)}. Renueva para
               evitar la suspensión.
             </p>
           )}
@@ -71,7 +72,7 @@ export function OrganizationSubscriptionCard() {
           <p>
             Vence:{' '}
             <span className="font-medium text-slate-900">
-              {sub.endDate ? new Date(sub.endDate).toLocaleDateString('es-CO') : '—'}
+              {sub.endDate ? formatDate(sub.endDate) : '—'}
             </span>
           </p>
           <p className="mt-1">
@@ -80,7 +81,7 @@ export function OrganizationSubscriptionCard() {
           </p>
           <p className="mt-1 text-xs text-slate-500">
             {sub.autoRenewal && sub.nextRenewalAt
-              ? `Próxima renovación: ${new Date(sub.nextRenewalAt).toLocaleDateString('es-CO')}`
+              ? `Próxima renovación: ${formatDate(sub.nextRenewalAt)}`
               : 'Renovación automática desactivada'}
           </p>
         </div>

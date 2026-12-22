@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/localeFormat';
 import type { CashRegisterSummary } from '@/api/cashRegisters';
 
 const METHOD_LABELS: Record<string, string> = {
@@ -26,7 +27,7 @@ export function CashRegisterSummaryPanel({ summary, isLoading }: CashRegisterSum
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <StatCard label="Total recaudado" value={`$${summary.totalCollected.toLocaleString('es-CO')}`} />
+      <StatCard label="Total recaudado" value={formatCurrency(summary.totalCollected)} />
       <StatCard label="Tickets abiertos" value={String(summary.openTickets)} />
       <StatCard label="Tickets cerrados" value={String(summary.closedTickets)} />
       <StatCard label="Vehículos atendidos" value={String(summary.vehiclesServed)} />
@@ -38,7 +39,7 @@ export function CashRegisterSummaryPanel({ summary, isLoading }: CashRegisterSum
             {methodEntries.map(([method, total]) => (
               <div key={method} className="text-sm">
                 <span className="text-gray-600">{METHOD_LABELS[method] ?? method}: </span>
-                <span className="font-semibold">${total.toLocaleString('es-CO')}</span>
+                <span className="font-semibold">{formatCurrency(total)}</span>
               </div>
             ))}
           </div>
@@ -54,7 +55,7 @@ export function CashRegisterSummaryPanel({ summary, isLoading }: CashRegisterSum
                 key={item.hour}
                 className="text-xs bg-gray-100 rounded-full px-2.5 py-1 text-gray-700"
               >
-                {item.hour}:00 — ${item.total.toLocaleString('es-CO')}
+                {item.hour}:00 — {formatCurrency(item.total)}
               </span>
             ))}
           </div>

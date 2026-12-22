@@ -1,9 +1,7 @@
+import { isColombianOrganization } from '@/utils/localeFormat';
+
 /**
- * Formatos de placa colombiana y resolución de categoría.
- *
- * - Carro: 3 letras + 3 números → CBF424
- * - Moto antigua: 3 letras + 2 números → UMO47
- * - Moto 2000+: 3 letras + 2 números + 1 letra → ZGT26F
+ * Normalización de placas (Colombia e internacionales) y resolución de categoría.
  */
 
 export type PlateKind = 'car' | 'moto' | 'unknown';
@@ -17,7 +15,13 @@ export type CategoryOptionLike = {
 export type ResolveCategoryResult = {
   categoryId: string | null;
   autoDetected: boolean;
-  reason: 'single_category' | 'plate_format' | 'no_categories' | 'plate_kind_mismatch' | 'unknown_format' | 'ambiguous';
+  reason:
+    | 'single_category'
+    | 'plate_format'
+    | 'no_categories'
+    | 'plate_kind_mismatch'
+    | 'unknown_format'
+    | 'ambiguous';
   plateKind: PlateKind;
   message: string | null;
 };
@@ -39,6 +43,11 @@ export function isValidColombianPlate(plate: string): boolean {
   return detectColombianPlateKind(plate) !== 'unknown';
 }
 
+export function isValidInternationalPlate(plate: string): boolean {
+  const p = normalizePlate(plate);
+  return /^[A-Z0-9]{4,10}$/.test(p);
+}
+
 function categoryKind(category: CategoryOptionLike): 'car' | 'moto' | 'bike' | 'other' {
   const icon = String(category.icon ?? '').toLowerCase();
   const name = String(category.name ?? '').toLowerCase();
@@ -58,22 +67,44 @@ function categoryKind(category: CategoryOptionLike): 'car' | 'moto' | 'bike' | '
 export function resolveCategoryFromPlate(
   plate: string,
   categories: CategoryOptionLike[] = [],
+  options?: { country?: string | null; currency?: string | null },
 ): ResolveCategoryResult {
   const withId = categories
     .filter((c) => c.id)
     .map((c) => ({ ...c, kind: categoryKind(c) }));
+
+  const isColombia = isColombianOrganization(options);
+  const plateKind = isColombia ? detectColombianPlateKind(plate) : 'unknown';
 
   if (withId.length === 0) {
     return {
       categoryId: null,
       autoDetected: false,
       reason: 'no_categories',
-      plateKind: detectColombianPlateKind(plate),
+      plateKind,
       message: 'No hay categorías activas configuradas',
     };
   }
 
-  const plateKind = detectColombianPlateKind(plate);
+  if (!isColombia) {
+    if (withId.length === 1) {
+      return {
+        categoryId: withId[0].id,
+        autoDetected: true,
+        reason: 'single_category',
+        plateKind: 'unknown',
+        message: null,
+      };
+    }
+    return {
+      categoryId: null,
+      autoDetected: false,
+      reason: 'unknown_format',
+      plateKind: 'unknown',
+      message: null,
+    };
+  }
+
   const cars = withId.filter((c) => c.kind === 'car');
   const motos = withId.filter((c) => c.kind === 'moto');
   const onlyCars = cars.length > 0 && motos.length === 0;

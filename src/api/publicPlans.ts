@@ -9,6 +9,8 @@ export interface PublicPlan {
   isTrialPlan: boolean;
   isRecommended: boolean;
   currency: string;
+  priceUsd?: number | null;
+  pricesByCurrency?: Record<string, { monthly?: number; quarterly?: number; semiannual?: number; annual?: number }> | null;
   sortOrder: number;
   color: string;
   pricing: {
@@ -30,7 +32,7 @@ export interface PublicPlan {
 
 export async function fetchPublicPlans() {
   const { data } = await api.get<
-    ApiResponse<{ plans: PublicPlan[]; startingFrom: number; currency: string }>
+    ApiResponse<{ plans: PublicPlan[]; startingFrom: number; currency: string; supportedCurrencies?: string[]; usdReferenceRate?: number }>
   >('/public/plans', { _skipAuthRefresh: true });
   return data;
 }

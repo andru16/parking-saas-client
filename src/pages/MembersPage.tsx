@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/localeFormat';
 import { useState } from 'react';
 import { hasPermission, PERMISSIONS } from '@/modules/auth/permissions';
 import { useAuth } from '@/modules/auth/AuthProvider';
@@ -117,7 +118,7 @@ export function MembersPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-slate-500">
-                  {m.updatedAt ? new Date(m.updatedAt).toLocaleString('es-CO') : '—'}
+                  {m.updatedAt ? formatDateTime(m.updatedAt) : '—'}
                 </td>
               </tr>
             ))}
