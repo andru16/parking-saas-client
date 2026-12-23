@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { tokenStorage } from '@/modules/auth/tokenStorage';
 import { notifySessionExpired } from '@/modules/auth/authEvents';
+import { isAuthRefreshRejection } from '@/modules/auth/authHttpErrors';
 import type { ApiResponse } from '@/api/types';
 import type { LoginResult } from '@/api/auth';
 import { resolveApiBaseUrl } from '@/services/resolveApiBaseUrl';
@@ -24,6 +25,9 @@ export type RefreshOptions = {
 
 /**
  * Renueva el access token usando la cookie HttpOnly de refresh.
+ *
+ * Solo cierra la sesión cuando el servidor rechaza el refresh (401/403).
+ * Cortes de red, timeouts y 5xx dejan el token intacto para reintentar.
  */
 export async function refreshAccessToken(options?: RefreshOptions): Promise<string | null> {
   if (refreshPromise) {
@@ -38,11 +42,13 @@ export async function refreshAccessToken(options?: RefreshOptions): Promise<stri
       const token = data.data.accessToken;
       tokenStorage.set(token);
       return token;
-    } catch {
-      tokenStorage.clear();
-      // Solo avisamos expiración cuando había una sesión esperada (no en primeros visits).
-      if (!silent) {
-        notifySessionExpired();
+    } catch (error) {
+      if (isAuthRefreshRejection(error)) {
+        tokenStorage.clear();
+        // Solo avisamos expiración cuando había una sesión esperada (no en primeros visits).
+        if (!silent) {
+          notifySessionExpired();
+        }
       }
       return null;
     } finally {

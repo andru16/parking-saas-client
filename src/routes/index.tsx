@@ -1,5 +1,5 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router-dom';
 import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { SetupLayout } from '@/layouts/SetupLayout';
@@ -20,6 +20,7 @@ import { FeatureGuard } from '@/modules/billing/FeatureGuard';
 import { SuperAdminAuthProvider } from '@/modules/superAdmin/SuperAdminAuthProvider';
 import { SuperAdminProtectedRoute } from '@/modules/superAdmin/SuperAdminGuards';
 import { SuperAdminLayout } from '@/modules/superAdmin/SuperAdminLayout';
+import { RouteErrorPage } from '@/pages/RouteErrorPage';
 
 function lazyPage<T extends ComponentType<object>>(
   factory: () => Promise<{ [key: string]: T }>,
@@ -190,7 +191,7 @@ function SuspensePage({ children }: { children: ReactNode }) {
  *
  * Páginas pesadas cargan con React.lazy (code splitting).
  */
-export const router = createBrowserRouter([
+const appRoutes: RouteObject[] = [
   {
     path: '/admin',
     element: (
@@ -738,4 +739,11 @@ export const router = createBrowserRouter([
   },
 
   { path: '*', element: <NotFoundPage /> },
+];
+
+export const router = createBrowserRouter([
+  {
+    errorElement: <RouteErrorPage />,
+    children: appRoutes,
+  },
 ]);
