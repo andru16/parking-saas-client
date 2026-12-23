@@ -2,11 +2,16 @@
  * Base URL del API.
  *
  * - Desarrollo (`vite`): siempre `/api` (proxy → localhost:3000). No depende de Vercel.
- * - Producción: URL absoluta del core. Si VITE_API_URL falta, es relativa o es un
- *   placeholder (tu-backend, etc.), usa el core real desplegado.
+ * - Producción: same-origin `/api` por defecto. En Vercel un rewrite envía esas
+ *   peticiones al core, de modo que la cookie HttpOnly `refresh_token` sea
+ *   first-party (`.vercel.app` está en la Public Suffix List y el navegador
+ *   bloquea cookies de terceros).
+ * - Si `VITE_API_URL` es una URL custom que no es el core de Vercel, se respeta
+ *   (self-host u otro backend).
  */
 
-const PRODUCTION_API_URL = 'https://parking-saas-core.vercel.app/api';
+const DEFAULT_VERCEL_CORE_HOST = 'parking-saas-core.vercel.app';
+const SAME_ORIGIN_API = '/api';
 
 const PLACEHOLDER_MARKERS = [
   'tu-backend',
@@ -37,8 +42,29 @@ function ensureApiSuffix(absoluteUrl: string): string {
   }
 }
 
+function readHostname(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return window.location?.hostname;
+}
+
+function isVercelAppHost(hostname: string | undefined): boolean {
+  if (!hostname) return false;
+  const host = hostname.toLowerCase();
+  return host === 'vercel.app' || host.endsWith('.vercel.app');
+}
+
+function isDefaultVercelCoreApi(value: string): boolean {
+  try {
+    const url = new URL(ensureApiSuffix(value));
+    return url.hostname === DEFAULT_VERCEL_CORE_HOST;
+  } catch {
+    return value.toLowerCase().includes(DEFAULT_VERCEL_CORE_HOST);
+  }
+}
+
 export function resolveApiBaseUrl(
   raw: string | undefined = import.meta.env.VITE_API_URL,
+  hostname: string | undefined = readHostname(),
 ): string {
   // Local: proxy de Vite. No tocar.
   if (import.meta.env.DEV) {
@@ -53,8 +79,16 @@ export function resolveApiBaseUrl(
   const value = (raw ?? '').trim().replace(/\/+$/, '');
 
   if (!value || value.startsWith('/') || isPlaceholder(value)) {
-    return PRODUCTION_API_URL;
+    return SAME_ORIGIN_API;
   }
 
-  return ensureApiSuffix(value);
+  const absolute = ensureApiSuffix(value);
+
+  // Las env vars del proyecto en Vercel pueden seguir con la URL antigua del
+  // core. En *.vercel.app hay que pasar por el proxy same-origin.
+  if (isDefaultVercelCoreApi(absolute) && isVercelAppHost(hostname)) {
+    return SAME_ORIGIN_API;
+  }
+
+  return absolute;
 }

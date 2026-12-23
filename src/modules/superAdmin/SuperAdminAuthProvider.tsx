@@ -15,6 +15,7 @@ import {
 } from '@/modules/superAdmin/api';
 import { adminTokenStorage } from '@/modules/superAdmin/adminTokenStorage';
 import { adminApi } from '@/modules/superAdmin/adminApi';
+import { isAuthRefreshRejection } from '@/modules/auth/authHttpErrors';
 
 interface SuperAdminAuthContextValue {
   user: SuperAdminUser | null;
@@ -56,8 +57,10 @@ export function SuperAdminAuthProvider({ children }: { children: ReactNode }) {
         }
         const response = await adminMe();
         if (active) setUser(response.data.user);
-      } catch {
-        adminTokenStorage.clear();
+      } catch (error) {
+        if (isAuthRefreshRejection(error)) {
+          adminTokenStorage.clear();
+        }
         if (active) setUser(null);
       } finally {
         if (active) setIsLoading(false);

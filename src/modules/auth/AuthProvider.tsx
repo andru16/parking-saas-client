@@ -11,6 +11,7 @@ import { loginRequest, logoutRequest, meRequest, type AuthUser } from '@/api/aut
 import { registerSessionExpiredHandler } from '@/modules/auth/authEvents';
 import { refreshAccessToken } from '@/modules/auth/authSession';
 import { startSessionKeepAlive } from '@/modules/auth/sessionKeepAlive';
+import { isAuthRefreshRejection } from '@/modules/auth/authHttpErrors';
 import { tokenStorage } from './tokenStorage';
 import { setActiveOrgLocale } from '@/utils/localeFormat';
 
@@ -83,8 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const response = await meRequest();
         if (active) setUser(response.data.user);
-      } catch {
-        tokenStorage.clear();
+      } catch (error) {
+        if (isAuthRefreshRejection(error)) {
+          tokenStorage.clear();
+        }
         if (active) setUser(null);
       } finally {
         if (active) setIsLoading(false);

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { adminTokenStorage } from '@/modules/superAdmin/adminTokenStorage';
+import { isAuthRefreshRejection } from '@/modules/auth/authHttpErrors';
 import { resolveApiBaseUrl } from '@/services/resolveApiBaseUrl';
 
 declare module 'axios' {
@@ -37,8 +38,12 @@ async function refreshAdminToken(): Promise<string | null> {
       adminTokenStorage.set(token);
       return token;
     }
-  } catch {
-    adminTokenStorage.clear();
+  } catch (error) {
+    // Solo invalidar la sesión si el servidor rechazó el refresh.
+    // Red / timeout / 5xx: conservar el token para reintentar.
+    if (isAuthRefreshRejection(error)) {
+      adminTokenStorage.clear();
+    }
   }
   return null;
 }
